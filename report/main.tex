@@ -1,0 +1,132 @@
+%%%%%%%% CIL 2024 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+% This template was adopted from the ICML 2024 tempalte!
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+\usepackage{hyperref}
+
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[accepted]{icml2024}
+
+% For theorems and such
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{listings}
+
+% if you use cleveref..
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% size the space to a reasonable value for items
+\usepackage{enumitem}
+\setlist{nolistsep}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Todonotes is useful during development; simply uncomment the next line
+%    and comment out the line below the next line to turn off comments
+%\usepackage[disable,textsize=tiny]{todonotes}
+\usepackage[textsize=tiny]{todonotes}
+
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{Reasoning Assisted Multilingual Sentiment Analysis with LLMs}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Reasoning Assisted Multilingual Sentiment Analysis with LLMs}
+
+% It is OKAY to include author information, even for blind
+% submissions: the style file will automatically remove it for you
+% unless you've provided the [accepted] option to the icml2024
+% package.
+
+% List of affiliations: The first argument should be a (short)
+% identifier you will use later to specify author affiliations
+% Academic affiliations should list Department, University, City, Region, Country
+% Industry affiliations should list Company, City, Region, Country
+
+% You can specify symbols, otherwise they are numbered in order.
+% Ideally, you should not use this facility. Affiliations will be numbered
+% in order of appearance and this is the preferred way.
+% \icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Yi Zhu}{yyy}
+\end{icmlauthorlist}
+
+\icmlaffiliation{yyy}{Department of Computer Science, ETH Z\"urich}
+
+\icmlcorrespondingauthor{Yi Zhu}{yizhuy@ethz.ch}
+
+% You may provide any keywords that you
+% find helpful for describing your paper; these are used to populate
+% the "keywords" metadata in the PDF but will not be shown in the document
+\icmlkeywords{Machine Learning, ICML}
+
+\vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column
+% listing the affiliations and the copyright notice.
+% The command takes one argument, which is text to display at the start of the footnote.
+% The \icmlEqualContribution command is standard text for equal contribution.
+% Remove it (just {}) if you do not need this facility.
+
+\printAffiliationsAndNotice{}  % leave blank if no need to mention equal contribution
+% \printAffiliationsAndNotice{\icmlEqualContribution} % otherwise use the standard text.
+
+\begin{abstract}
+    Sentiment analysis is a fundamental task in natural language processing (NLP). In this project, we investigate the performance of various Large Language Models (LLMs) on a bilingual sentiment analysis task, where the goal is to classify the sentiment of a given text in either English or German about reviews of some products. We evaluate the performance across various LLMs, supported by different reasoning intermediates, and compare them with various baselines. Our results show that reasoning-assisted LLMs can improve the performance of sentiment analysis compared to the baseline approach in the direct inference by up to 104.4\% relative improvement in accuracy, and in the fine-tuning setting by up to 2.33\% relative improvement in accuracy and up to 9.54\% relative improvement in MSE, which demonstrates the effectiveness of the reasoning intermediates in enhancing the performance of LLMs on the bilingual sentiment analysis task.
+\end{abstract}
+
+\input{chapters/01-introduction.tex}
+\input{chapters/02-background.tex}
+\input{chapters/03-methodology.tex}
+\input{chapters/04-experiments.tex}
+\input{chapters/05-evaluation.tex}
+\input{chapters/06-conclusion.tex}
+
+
+\bibliography{main}
+\bibliographystyle{icml2024}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+% Single column for appendix
+\onecolumn
+\appendix
+\input{chapters/07-appendix.tex}
+
+\end{document}
+
