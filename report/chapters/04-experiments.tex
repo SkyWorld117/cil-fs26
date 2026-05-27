@@ -1,8 +1,8 @@
 \section{Experiments}
 
-In this section, we present the experimental setup and results of our evaluation of various Large Language Models (LLMs) on the bilingual sentiment analysis task, with a focus on the reasoning-assisted LLM approach. 
+In this section, we present the experimental setup and results of our evaluation of various LLMs on the bilingual sentiment analysis task, with a focus on the reasoning-assisted LLM approach. 
 
-As described in \cref{sec:methodology}, we have implemented a pipeline that enriches the feature space of the input data by generating intermediate reasoning steps, then we either directly use the augmented input for inference or further fine-tune a target model on the augmented data. We will discuss the details of our experimental setup, including the dataset, models, software and hardware used, hyperparameters, and evaluation metrics. Finally, we will present the results of our experiments, comparing the performance of reasoning-assisted LLMs with baseline models.
+As described in \cref{sec:methodology}, we have implemented a pipeline that enriches the feature space of the input data by generating reasoning intermediates, then we either directly use the augmented input for inference or further fine-tune a target model on the augmented data.
 
 \subsection{Experimental Setup}
 
@@ -12,12 +12,12 @@ The dataset we used for our experiments is similar to the Amazon Reviews dataset
 
 \subsubsection{Models}
 
-We use \texttt{DeepSeek-R1-Distill-Llama-70B} as the reasoning model $R$ to generate the intermediate reasoning features. We investigate the performance changes with the following target models $M$ for sentiment classification:
+We use the reasoning model \texttt{DeepSeek-R1-Distill-Llama-70B} \cite{deepseekai2025deepseekr1incentivizingreasoningcapability} as $R$ to generate the intermediate reasoning features. We then investigate the performance differences with the following target models $M$ for sentiment classification:
 \begin{itemize}
-    \item \texttt{sentiment-roberta-large-english}
-    \item \texttt{amazon-review-sentiment-analysis}
-    \item \texttt{DeepSeek-R1-Distill-Qwen-1.5B}
-    \item \texttt{DeepSeek-R1-Distill-Qwen-7B}
+    \item \texttt{sentiment-roberta-large-english} \\\cite{hartmann2023}
+    \item \texttt{amazon-review-sentiment-analysis} \\\cite{amazon-review-sentiment-analysis}
+    \item \texttt{DeepSeek-R1-Distill-Qwen-1.5B} \\\cite{deepseekai2025deepseekr1incentivizingreasoningcapability}
+    \item \texttt{DeepSeek-R1-Distill-Qwen-7B} \\\cite{deepseekai2025deepseekr1incentivizingreasoningcapability}
 \end{itemize}
 
 \subsubsection{Software and Hardware}
@@ -26,9 +26,9 @@ Unless otherwise specified, all experiments are conducted on a single multi-GPU 
 
 \subsubsection{Hyperparameters}
 
-Hyperparameters for the reasoning model $R$ are set as follows to comply DeepSeek's official recommendation (details in \cref{sec:appendix-deepseek-r1-inference-hyperparameters}).
+Hyperparameters for the reasoning model $R$ are set as follows to comply DeepSeek's official recommendation \cite{deepseekai2025deepseekr1incentivizingreasoningcapability} (details in \cref{sec:appendix-deepseek-r1-inference-hyperparameters}).
 
-The fine-tuning hyperparameters selection for the target model $M$ is determined based on a hyperparameter search using Optuna (details in \cref{sec:appendix-fine-tuning-hyperparameters}).
+The fine-tuning hyperparameters selection for the target model $M$ is determined based on a hyperparameter search using Optuna \cite{akiba2019optuna} (details in \cref{sec:appendix-fine-tuning-hyperparameters}).
 
 \subsubsection{Evaluation Metrics}
 The task of sentiment analysis is to predict the star rating of a review, which is a regression task in an integer domain.
@@ -43,7 +43,7 @@ The models are trained with MSE loss. Although it is possible to use cross-entro
 
 \subsubsection{Reasoning Prompts}
 
-In this section, we generate two sets of intermediate reasoning features for each review using the reasoning model $R$ \texttt{DeepSeek-R1-Distill-Llama-70B} with two different prompts: one with a more detailed CoT prompting which encourages an LLM to generate more detailed intermediate reasoning steps (see \cref{sec:appendix-baseline-prompt}), and the other one with more intention to fetch the most important reasoning steps without requiring too much details (see \cref{sec:appendix-reasoning-prompt}) that is more suitable for fine-tuning the target model $M$. We denote the former one as $R_1$ and the latter one as $R_2$.
+In this section, we generate two sets of reasoning intermediates for each review using the reasoning model $R$ \texttt{DeepSeek-R1-Distill-Llama-70B} with two different prompts: one with a more detailed CoT prompting which encourages an LLM to generate more detailed reasoning intermediates (see \cref{sec:appendix-baseline-prompt}), and the other one with more intention to fetch the most important reasoning aspects without requiring too much details (see \cref{sec:appendix-reasoning-prompt}) that is more suitable for fine-tuning the target model $M$. We denote the former one as $R_1$ and the latter one as $R_2$.
 
 \subsection{Results}
 \subsubsection{Baselines}
@@ -96,7 +96,7 @@ Next, we evaluate the performance of the reasoning-assisted LLM approach. We use
 
 The results (\cref{fig:reasoning-inference-results}) show that the reasoning-assisted LLM approach with $R_1$ (more detailed reasoning steps) achieves an accuracy of 0.4937, which improves the baseline accuracy of 0.2416 relatively by 104.4\%, while maintaining a similar level of missing score/label (5081). The reasoning-assisted LLM approach with $R_2$ (more concise reasoning steps) achieves an accuracy of 0.3151, which relatively improves the baseline accuracy by 30.42\%, but has a very high missing score/label rate (149539) due to the fact that the model fails to follow the instruction to evaluate the sentiment directly and instead generates the reasoning steps without giving a final score.
 
-It is also expected that the reasoning-assisted LLM approach with $R_1$ performs better than the one with $R_2$ since the former one provides more detailed reasoning steps which is the state-of-the-art prompting technique for improving the performance of LLMs, while the latter one is more focused on generating the most important reasoning steps without creating unnecessary details, which only enriches the feature space of the input data but does not directly improve the performance of the target model $M$ as much as the former one. 
+It is also expected that the reasoning-assisted LLM approach with $R_1$ performs better than the one with $R_2$ since the former one provides more detailed reasoning intermediates which is the state-of-the-art prompting technique for improving the performance of LLMs, while the latter one is more focused on generating the most important reasoning aspects without creating unnecessary details, which only enriches the feature space of the input data but does not directly improve the performance of the target model $M$ as much as the former one. 
 
 \begin{figure}[htbp]
     \centering
@@ -137,7 +137,7 @@ The results (\cref{fig:finetuning-results}) show that the reasoning-assisted fin
     \centering
     \includegraphics[width=\columnwidth, height=0.4\textheight, keepaspectratio]{assets/experiment_results_plot_vertical.pdf}
     \vspace{-4mm}
-    \caption{Accuracy and MSE of the baseline models and the reasoning-assisted LLMs.}
+    \caption{Fine-tuning Accuracy and MSE of the baseline models and the reasoning-assisted LLMs.}
     \label{fig:finetuning-results}
     \vspace{-4mm}
 \end{figure}

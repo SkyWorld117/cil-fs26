@@ -30,6 +30,11 @@
 \usepackage{enumitem}
 \setlist{nolistsep}
 
+% linebreak & smaller font size for texttt
+\usepackage{seqsplit}
+\let\oldtexttt\texttt
+\renewcommand{\texttt}[1]{\oldtexttt{\normalsize\seqsplit{#1}}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % THEOREMS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -55,6 +60,7 @@
 \icmltitlerunning{Reasoning Assisted Multilingual Sentiment Analysis with LLMs}
 
 \begin{document}
+\setlist[itemize]{leftmargin=*}
 
 \twocolumn[
 \icmltitle{Reasoning Assisted Multilingual Sentiment Analysis with LLMs}
@@ -126,6 +132,8 @@
 % Single column for appendix
 \onecolumn
 \appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
 \input{chapters/07-appendix.tex}
 
 \end{document}
