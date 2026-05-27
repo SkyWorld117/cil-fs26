@@ -12,13 +12,7 @@ The dataset we used for our experiments is similar to the Amazon Reviews dataset
 
 \subsubsection{Models}
 
-We use the reasoning model \texttt{DeepSeek-R1-Distill-Llama-70B} \cite{deepseekai2025deepseekr1incentivizingreasoningcapability} as $R$ to generate the intermediate reasoning features. We then investigate the performance differences with the following target models $M$ for sentiment classification:
-\begin{itemize}
-    \item \texttt{sentiment-roberta-large-english} \\\cite{hartmann2023}
-    \item \texttt{amazon-review-sentiment-analysis} \\\cite{amazon-review-sentiment-analysis}
-    \item \texttt{DeepSeek-R1-Distill-Qwen-1.5B} \\\cite{deepseekai2025deepseekr1incentivizingreasoningcapability}
-    \item \texttt{DeepSeek-R1-Distill-Qwen-7B} \\\cite{deepseekai2025deepseekr1incentivizingreasoningcapability}
-\end{itemize}
+We use the reasoning model \texttt{DeepSeek-R1-Distill-Llama-70B} \cite{deepseekai2025deepseekr1incentivizingreasoningcapability} as $R$ to generate the intermediate reasoning features. We then investigate the performance differences with a few target models $M$ for sentiment classification (details in \cref{sec:appendix-target-models}).
 
 \subsubsection{Software and Hardware}
 
@@ -39,7 +33,7 @@ We evaluate the performance of the models using the following metrics:
     \item Mean Squared Error (MSE): The average squared difference between the predicted and true star ratings.
 \end{itemize}
 
-The models are trained with MSE loss. Although it is possible to use cross-entropy loss or CORN loss for this task, it is more parameter-efficient and more straightforward to use MSE loss for regression tasks. 
+The models are trained with MSE loss. Although it is possible to use cross-entropy loss or CORN loss \cite{cao2020rank} for this task, it is more parameter-efficient and more straightforward to use MSE loss for regression tasks. 
 
 \subsubsection{Reasoning Prompts}
 
@@ -48,47 +42,28 @@ In this section, we generate two sets of reasoning intermediates for each review
 \subsection{Results}
 \subsubsection{Baselines}
 
-We first establish the performance of the baseline models without reasoning assistance or fine-tuning. The results are as follows:
-% ================================================================================
-% Running inference for siebert: siebert/sentiment-roberta-large-english
-% Accuracy (binary): 0.8066 | Positive rate (label>=3): 0.4000
-% ================================================================================
-% Running inference for liyuan: LiYuan/amazon-review-sentiment-analysis
-% Accuracy (5-class): 0.5913 | MSE: 0.8137
-% ================================================================================
-\begin{itemize}
-    \item \texttt{sentiment-roberta-large-english}:
-    \begin{itemize}
-        \item Accuracy (binary): 0.8066\footnote{As you can see, this ``english-only'' model understands the German reviews as well, which is quite surprising.}\footnote{Since the model is trained on a binary classification task, we use the threshold of 3 on a 0-4 scale to determine the positive rate.\label{foot:positive-rate}}
-        \item Positive rate (label$\geq$3): 0.4000\footref{foot:positive-rate}
-    \end{itemize}
-    \item \texttt{amazon-review-sentiment-analysis}:
-    \begin{itemize}
-        \item Accuracy (5-class): 0.5913
-        \item MSE: 0.8137
-    \end{itemize}
-\end{itemize}
+We first establish the performance of the baseline models without reasoning assistance or fine-tuning, as well as the initial zero-shot performance of the reasoning models. We use the prompt shown in \cref{sec:appendix-baseline-prompt} for evaluating the reasoning models without reasoning steps. The inference results are summarized in \cref{tab:baseline_performance}.
 
-We also evaluate the performance of the reasoning model $R$ on the sentiment analysis task without any intermediate reasoning steps, using the prompt shown in \cref{sec:appendix-baseline-prompt}. The results are as follows:
-\begin{itemize}
-% Total rows: 252000
-% Evaluated: 251991 | Missing score/label: 9
-% Accuracy: 0.5526 (139255 correct)
-    \item \texttt{DeepSeek-R1-Distill-Llama-70B}:
-    \begin{itemize}
-        \item Accuracy (5-class): 0.5526
-        \item Missing score/label: 9\footnote{The model failed to generate a valid score for 9 reviews due to excessively long thinking processes.}
-    \end{itemize}
-% Overall
-% Total rows: 252000
-% Evaluated: 247232 | Missing score/label: 4768
-% Accuracy: 0.2416 (59725 correct)
-    \item \texttt{DeepSeek-R1-Distill-Qwen-1.5B}:
-    \begin{itemize}
-        \item Accuracy (5-class): 0.2416
-        \item Missing score/label: 4768\footnote{The model failed to generate a valid score for 4768 reviews due to endless meaningless repetitions.}
-    \end{itemize}
-\end{itemize}
+\begin{table}[htbp]
+    \caption{Baseline Inference Performance}
+    \label{tab:baseline_performance}
+    \centering
+    \resizebox{\columnwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{Classification} & \textbf{Accuracy} & \textbf{MSE} & \textbf{Missing Scores} \\
+        \midrule
+        \texttt{RoBERTa-large}\footnotemark[1] & Binary & 0.8066 & - & - \\
+        \texttt{Amazon-Review} & 5-class & 0.5913 & 0.8137 & - \\
+        \texttt{DS-R1-Llama-70B} & 5-class & 0.5526 & - & 9\footnotemark[2] \\
+        \texttt{DS-R1-Qwen-1.5B} & 5-class & 0.2416 & - & 4768\footnotemark[3] \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+\footnotetext[1]{Interestingly, despite being fine-tuned exclusively on English corpora, this model understands German reviews. Since it is trained on a binary classification task, we use a threshold of 3 on a 0-4 scale to determine the positive rate of 0.4000.}
+\footnotetext[2]{The model failed to generate a valid score for 9 reviews due to excessively long thinking processes.}
+\footnotetext[3]{The model failed to generate a valid score for 4768 reviews due to endless meaningless repetitions.}
 
 \subsubsection{Reasoning Assisted LLM Inference}
 
@@ -111,27 +86,29 @@ It is also expected that the reasoning-assisted LLM approach with $R_1$ performs
 
 Finally, we evaluate the performance of the reasoning-assisted LLM approach with fine-tuning, where we fine-tune the target model $M$ on the augmented dataset with intermediate reasoning features generated by the reasoning model $R$. Due to the limited time and resources, we only evaluate the fine-tuning performance with the intermediate reasoning features $R_2$ (more concise reasoning steps) since it offers necessary reasoning features without increasing the input length too much, which is more suitable for fine-tuning the target model $M$.
 
-% Summary Statistics (Evaluation MSE):
-% Model: sentiment-roberta-large-english | Data: original | Mean Evaluation MSE: 0.4042 ± 0.0069 (from 8 runs)
-% Model: sentiment-roberta-large-english | Data: reasoning | Mean Evaluation MSE: 0.3745 ± 0.0027 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-7B | Data: original | Mean Evaluation MSE: 0.3805 ± 0.0034 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-1.5B | Data: original | Mean Evaluation MSE: 0.3857 ± 0.0039 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-1.5B | Data: reasoning | Mean Evaluation MSE: 0.3626 ± 0.0042 (from 8 runs)
-% Model: amazon-review-sentiment-analysis | Data: original | Mean Evaluation MSE: 0.4091 ± 0.0034 (from 8 runs)
-% Model: amazon-review-sentiment-analysis | Data: reasoning | Mean Evaluation MSE: 0.3695 ± 0.0031 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-7B | Data: reasoning | Mean Evaluation MSE: 0.3642 ± 0.0074 (from 8 runs)
+To provide a more comprehensive view of the performance, \cref{tab:finetuning_results} summarizes the mean and standard deviation of accuracy and MSE over 8 runs for each target model.
 
-% Summary Statistics (Evaluation Accuracy):
-% Model: sentiment-roberta-large-english | Data: original | Mean Evaluation Accuracy: 0.6477 ± 0.0025 (from 8 runs)
-% Model: sentiment-roberta-large-english | Data: reasoning | Mean Evaluation Accuracy: 0.6581 ± 0.0021 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-7B | Data: original | Mean Evaluation Accuracy: 0.6513 ± 0.0014 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-1.5B | Data: original | Mean Evaluation Accuracy: 0.6498 ± 0.0017 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-1.5B | Data: reasoning | Mean Evaluation Accuracy: 0.6571 ± 0.0045 (from 8 runs)
-% Model: amazon-review-sentiment-analysis | Data: original | Mean Evaluation Accuracy: 0.6443 ± 0.0020 (from 8 runs)
-% Model: amazon-review-sentiment-analysis | Data: reasoning | Mean Evaluation Accuracy: 0.6587 ± 0.0019 (from 8 runs)
-% Model: DeepSeek-R1-Distill-Qwen-7B | Data: reasoning | Mean Evaluation Accuracy: 0.6570 ± 0.0025 (from 8 runs)
+\begin{table}[htbp]
+    \caption{Reasoning-Assisted Fine-tuning Results.}
+    \label{tab:finetuning_results}
+    \centering
+    \resizebox{\columnwidth}{!}{
+    \begin{tabular}{l c c c c}
+        \toprule
+         & \multicolumn{2}{c}{\textbf{Original Data}} & \multicolumn{2}{c}{\textbf{Reasoning Data}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Model} & \textbf{Accuracy} & \textbf{MSE} & \textbf{Accuracy} & \textbf{MSE} \\
+        \midrule
+        \texttt{RoBERTa-large} & $0.6477 \pm 0.0025$ & $0.4042 \pm 0.0069$ & $0.6581 \pm 0.0021$ & $0.3745 \pm 0.0027$ \\
+        \texttt{Amazon-Review} & $0.6443 \pm 0.0020$ & $0.4091 \pm 0.0034$ & $0.6587 \pm 0.0019$ & $0.3695 \pm 0.0031$ \\
+        \texttt{DS-R1-Qwen-1.5B} & $0.6498 \pm 0.0017$ & $0.3857 \pm 0.0039$ & $0.6571 \pm 0.0045$ & $0.3626 \pm 0.0042$ \\
+        \texttt{DS-R1-Qwen-7B} & $0.6513 \pm 0.0014$ & $0.3805 \pm 0.0034$ & $0.6570 \pm 0.0025$ & $0.3642 \pm 0.0074$ \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
 
-The results (\cref{fig:finetuning-results}) show that the reasoning-assisted fine-tuning approach is effective on all the target models, which increases the accuracy relatively by up to 2.33\% and reduces the MSE relatively by up to 9.54\% compared to the direct fine-tuning approach without reasoning assistance. 
+The results (detailed in \cref{tab:finetuning_results} and \cref{fig:finetuning-results}) show that the reasoning-assisted fine-tuning approach is effective on all the target models, which increases the accuracy relatively by up to 2.33\% and reduces the MSE relatively by up to 9.54\% compared to the direct fine-tuning approach without reasoning assistance. 
 
 \begin{figure}[htbp]
     \centering
