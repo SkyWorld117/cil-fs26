@@ -35,6 +35,9 @@
 \let\oldtexttt\texttt
 \renewcommand{\texttt}[1]{\oldtexttt{\normalsize\seqsplit{#1}}}
 
+% include pdf pages
+\usepackage{pdfpages}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % THEOREMS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -135,6 +138,8 @@
 \crefalias{section}{appendix}
 \crefalias{subsection}{appendix}
 \input{chapters/07-appendix.tex}
+
+\includepdf[pages={-}]{declaration-originality.pdf}
 
 \end{document}
 
