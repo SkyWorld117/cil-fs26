@@ -8,7 +8,7 @@ As described in \cref{sec:methodology}, we have implemented a pipeline that enri
 
 \subsubsection{Dataset}
 
-The dataset we used for our experiments is similar to the Amazon Reviews dataset, which contains $252000$ reviews in English and German for various products. Each review is labeled with a star rating from 1 to 5.
+The dataset we used for our experiments is similar to the Amazon Reviews Dataset \cite{amazon-reviews-dataset}, which contains $252000$ reviews in English and German for various products. Each review is labeled with a star rating from 1 to 5.
 
 \subsubsection{Models}
 
@@ -37,7 +37,7 @@ The models are trained with MSE loss. Although it is possible to use cross-entro
 
 \subsubsection{Reasoning Prompts}
 
-In this section, we generate two sets of reasoning intermediates for each review using the reasoning model $R$ \texttt{DeepSeek-R1-Distill-Llama-70B} with two different prompts: one with a more detailed CoT prompting which encourages an LLM to generate more detailed reasoning intermediates (see \cref{sec:appendix-baseline-prompt}), and the other one with more intention to fetch the most important reasoning aspects without requiring too much details (see \cref{sec:appendix-reasoning-prompt}) that is more suitable for fine-tuning the target model $M$. We denote the former one as $R_1$ and the latter one as $R_2$.
+In this section, we generate two sets of reasoning intermediates for each review using the reasoning model $R$ \texttt{DeepSeek-R1-Distill-Llama-70B} with two different prompts: one with a more detailed CoT prompting which encourages the LLM to generate more detailed reasoning intermediates (see \cref{sec:appendix-baseline-prompt}), and the other one with more intention to fetch the most important reasoning aspects without requiring too much details (see \cref{sec:appendix-reasoning-prompt}) which is more suitable for fine-tuning the target model $M$. We denote the former one as $R_1$ and the latter one as $R_2$.
 
 \subsection{Results}
 \subsubsection{Baselines}
